@@ -14,6 +14,7 @@ import {
   toolActivity,
 } from "./hud-format.js";
 import { type HudOptions, hudOptions } from "./hud-options.js";
+import { hudColor } from "./hud-theme.js";
 
 type GitStatusProps = {
   readonly branch?: string;
@@ -96,11 +97,7 @@ function GitStatus(props: GitStatusProps) {
         {(branch) => (
           <text
             flexShrink={1}
-            fg={
-              dirty()
-                ? props.context.theme.text.feedback.warning.default
-                : props.context.theme.text.feedback.success.default
-            }
+            fg={dirty() ? hudColor(props.context.theme, "warning") : hudColor(props.context.theme, "success")}
             minWidth={0}
             truncate
             wrapMode="none"
@@ -113,11 +110,11 @@ function GitStatus(props: GitStatusProps) {
         )}
       </Show>
       <Show when={!props.branch && dirty()}>
-        <text fg={props.context.theme.text.feedback.warning.default}> *</text>
+        <text fg={hudColor(props.context.theme, "warning")}> *</text>
       </Show>
       <Show when={summary()}>
         {(value) => (
-          <text flexShrink={1} fg={props.context.theme.text.subdued} minWidth={0} truncate wrapMode="none">
+          <text flexShrink={1} fg={hudColor(props.context.theme, "muted")} minWidth={0} truncate wrapMode="none">
             {" "}
             {value()}
           </text>
@@ -133,7 +130,7 @@ function ToolActivity(props: ToolActivityProps) {
   return (
     <Show when={activities().length > 0}>
       <box flexDirection="row" flexShrink={1} gap={1} minWidth={0}>
-        <text flexShrink={0} fg={props.context.theme.text.subdued} wrapMode="none">
+        <text flexShrink={0} fg={hudColor(props.context.theme, "muted")} wrapMode="none">
           Tools
         </text>
         <box flexDirection="row" flexShrink={1} gap={1} minWidth={0}>
@@ -157,7 +154,7 @@ function ToolFailure(props: ToolActivityProps & { readonly now: number }) {
   return (
     <Show when={failure()}>
       {(tool) => (
-        <text fg={props.context.theme.text.feedback.error.default} wrapMode="none">
+        <text fg={hudColor(props.context.theme, "error")} wrapMode="none">
           ! {tool().name} failed
         </text>
       )}
@@ -230,19 +227,13 @@ function AgentActivity(props: AgentActivityProps) {
   return (
     <Show when={agents().length > 0}>
       <box flexDirection="row" flexShrink={1} gap={1} minWidth={0}>
-        <text flexShrink={0} fg={props.context.theme.text.subdued} wrapMode="none">
+        <text flexShrink={0} fg={hudColor(props.context.theme, "muted")} wrapMode="none">
           Agents
         </text>
         <box flexDirection="column" flexShrink={1} minWidth={0}>
           <For each={agents().slice(0, 3)}>
             {(agent) => (
-              <text
-                flexShrink={1}
-                fg={props.context.theme.text.status.running.default}
-                minWidth={0}
-                truncate
-                wrapMode="none"
-              >
+              <text flexShrink={1} fg={hudColor(props.context.theme, "running")} minWidth={0} truncate wrapMode="none">
                 ◐ {agent.agent ?? "subagent"}
                 {agent.title ? `: ${agent.title}` : ""}
                 {` (${elapsedTime(props.now - agent.time.created)})`}
@@ -268,13 +259,13 @@ function CompactionActivity(props: {
     <>
       <Show when={compaction()}>
         {(value) => (
-          <text fg={props.context.theme.text.status.running.default} wrapMode="none">
+          <text fg={hudColor(props.context.theme, "running")} wrapMode="none">
             ◐ Compacting ({value().reason})
           </text>
         )}
       </Show>
       <Show when={!compaction() && compactionWarning(props.usage)}>
-        <text fg={props.context.theme.text.feedback.warning.default} wrapMode="none">
+        <text fg={hudColor(props.context.theme, "warning")} wrapMode="none">
           ! Context {props.usage}% · compaction likely soon
         </text>
       </Show>
@@ -292,19 +283,13 @@ function ShellActivity(props: {
   return (
     <Show when={shells().length > 0}>
       <box flexDirection="row" flexShrink={1} gap={1} minWidth={0}>
-        <text flexShrink={0} fg={props.context.theme.text.subdued} wrapMode="none">
+        <text flexShrink={0} fg={hudColor(props.context.theme, "muted")} wrapMode="none">
           Shell
         </text>
         <box flexDirection="column" flexShrink={1} minWidth={0}>
           <For each={shells()}>
             {(shell) => (
-              <text
-                flexShrink={1}
-                fg={props.context.theme.text.status.running.default}
-                minWidth={0}
-                truncate
-                wrapMode="none"
-              >
+              <text flexShrink={1} fg={hudColor(props.context.theme, "running")} minWidth={0} truncate wrapMode="none">
                 ◐ {shell.command} ({elapsedTime(props.now - shell.time.created)})
               </text>
             )}
@@ -356,7 +341,7 @@ function CodexUsageStatus(props: { readonly context: Plugin.Context; readonly se
   return (
     <Show when={usage()}>
       {(value) => (
-        <text flexShrink={1} fg={props.context.theme.text.subdued} minWidth={0} truncate wrapMode="none">
+        <text flexShrink={1} fg={hudColor(props.context.theme, "muted")} minWidth={0} truncate wrapMode="none">
           {props.separator ? "· " : ""}
           {codexUsageText(value())}
         </text>
@@ -440,11 +425,11 @@ function Hud(props: HudProps) {
     <box flexDirection="column" flexShrink={1} minWidth={0}>
       <Show when={projectPath()}>
         <box flexDirection="row" flexShrink={1} minWidth={0}>
-          <text flexShrink={1} fg={props.context.theme.text.default} minWidth={0} truncate wrapMode="none">
+          <text flexShrink={1} fg={hudColor(props.context.theme, "base")} minWidth={0} truncate wrapMode="none">
             {projectPath()}
           </text>
           <Show when={props.options.git && branch()}>
-            <text fg={props.context.theme.text.subdued}>:</text>
+            <text fg={hudColor(props.context.theme, "muted")}>:</text>
           </Show>
           <Show when={props.options.git}>
             <GitStatus branch={branch()} context={props.context} />
@@ -454,7 +439,7 @@ function Hud(props: HudProps) {
       <box flexDirection="row" flexShrink={1} gap={1} minWidth={0}>
         <Show when={props.options.context && context()?.text}>
           {(text) => (
-            <text flexShrink={1} fg={props.context.theme.text.subdued} minWidth={0} truncate wrapMode="none">
+            <text flexShrink={1} fg={hudColor(props.context.theme, "muted")} minWidth={0} truncate wrapMode="none">
               {text()}
             </text>
           )}
@@ -484,9 +469,9 @@ function Hud(props: HudProps) {
 }
 
 function toolColor(context: Plugin.Context, status: "completed" | "error" | "running") {
-  if (status === "completed") return context.theme.text.feedback.success.default;
-  if (status === "error") return context.theme.text.feedback.error.default;
-  return context.theme.text.status.running.default;
+  if (status === "completed") return hudColor(context.theme, "success");
+  if (status === "error") return hudColor(context.theme, "error");
+  return hudColor(context.theme, "running");
 }
 
 function toolMark(status: "completed" | "error" | "running"): string {
